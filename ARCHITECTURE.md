@@ -67,7 +67,7 @@ trong log). Mỗi cấu hình hỏi cùng ≥ 5 câu.
 
 | # | Thay đổi so với baseline | Latency TB (s) | Số lần bị cắt lời | Đúng / tổng | Nhận xét |
 | --- | --- | ---: | ---: | ---: | --- |
-| A | `VAD_STOP_SECS=0.2` (thử sơ bộ) | 6.203 | Có, chưa rõ số lần | Chưa chấm | Bot có ngắt lời khi người dùng đang nói; 6 lượt đo, chưa thử đủ bộ 5 câu chung |
+| A | `VAD_STOP_SECS=0.2` (phiên `A-20261212-161846-55121f`, đúng 5 câu CP4) | 4.153 | 0 (theo người dùng quan sát ở câu 4) | 3/5 | 7 lượt có số đo vì câu 3 và câu 5 phải nói lại; câu 3 và câu 4 STT nghe sai (“Dượng đang làm để gán gì”, “Tao muốn làm”) nên bot từ chối nhầm; câu 3 nói lại mới đúng |
 | B | `VAD_STOP_SECS=0.6` (thử sơ bộ) | 5.641 | Chưa xác nhận | Chưa chấm | Người dùng thấy vừa nhịp nói, sau khi dứt câu không phải chờ lâu; 5 lượt có số đo, chưa thử đủ bộ 5 câu chung |
 | C | `VAD_STOP_SECS=1.0` (phiên `C-20261212-160955-1b08e9`, đúng 5 câu CP4) | 6.345 | 0 (câu 4 ngừng nửa giây giữa chừng, bot vẫn chờ) | 5/5 | Cả 5 câu đúng, gồm 1 câu từ chối đúng; câu 4 STT nghe “Tổng muốn làm” nhưng bot vẫn trả lời đúng Lab Coach. 5 lượt có số đo (4.74–8.61 s) |
 Kết luận dùng cho CP5: chọn **B, `VAD_STOP_SECS=0.6`** theo cảm nhận trực tiếp của người dùng.
@@ -75,7 +75,7 @@ A bị ngắt lời khi người dùng còn nói. Người dùng thấy B vừa 
 và có lúc hai bên cùng nói. Các số trung bình A/B ở trên lấy từ những lượt thử sơ bộ khác câu
 hỏi, vì vậy không dùng chúng để kết luận B nhanh hơn A trong một thí nghiệm có kiểm soát.
 
-Hạn chế: chỉ cấu hình C được đo đúng bộ năm câu CP4 (latency 6.345 s, 5/5 đúng, 0 lần cắt lời). A và B vẫn là lần thử sơ bộ khác câu hỏi, nên không so sánh được số latency trực tiếp giữa A/B/C. Với C, VAD dài hơn không làm giảm lỗi nhưng cộng thêm khoảng chờ cố định; latency C (6.345 s) cao hơn B (5.641 s) trên các lượt khác nhau, nên chỉ xem là xu hướng. Chọn B vẫn dựa chủ yếu trên cảm nhận trực tiếp, chưa phải thí nghiệm có kiểm soát.
+Cập nhật: A cũng đã được đo đúng bộ năm câu CP4 (latency 4.153 s trên 7 lượt, 3/5 đúng, 0 lần cắt lời); cả hai lỗi ở A là STT nghe sai, không phải truy xuất. Hạn chế: A và C được đo đúng bộ năm câu CP4 (C: 6.345 s, 5/5 đúng, 0 lần cắt lời), còn B vẫn là lần thử sơ bộ khác câu hỏi, nên chưa so sánh trực tiếp được cả ba cấu hình. Latency tăng theo VAD (A 4.153 s, B 5.641 s, C 6.345 s), phù hợp với việc VAD dài cộng thêm khoảng chờ cố định; tuy nhiên B đo trên các câu khác nên chỉ xem là xu hướng. Cả ba phiên đều không bị cắt lời ở câu 4 theo quan sát của người dùng, và lỗi của A đến từ STT chứ không phải do VAD ngắn. Chọn B vẫn dựa chủ yếu trên cảm nhận trực tiếp, chưa phải thí nghiệm có kiểm soát.
 
 ## 5. Failure policy
 
