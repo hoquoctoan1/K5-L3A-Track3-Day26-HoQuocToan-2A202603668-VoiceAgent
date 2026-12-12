@@ -27,8 +27,8 @@ Trường đang thực hiện dự án PII liên quan đến bảo mật thông 
 ## Toản thường đi học vào thời gian nào?
 Toản có thói quen đi học rất sớm.
 
-## Toản thích làm gì vào buổi khuya?
-Toản thích đi ra ngoài vào buổi khuya.
+## Toản có sở thích gì vào ban đêm, buổi khuya?
+Sở thích của Toản vào ban đêm (buổi khuya) là đi ra ngoài. Toản thích đi ra ngoài vào buổi khuya.
 
 ## Nguyện vọng thực tập thứ nhất của Danh là gì?
 Công ty thực tập được Danh ưu tiên nhất là VinSmart Future tại Thành phố Hồ Chí Minh. Đây là nguyện vọng thực tập thứ nhất của Danh.
