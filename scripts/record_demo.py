@@ -23,12 +23,35 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--seconds", type=int, default=110)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--stop-file", type=Path)
+    parser.add_argument(
+        "--region",
+        help="x,y,rộng,cao: quay vùng màn hình thay vì cửa sổ (dùng khi Chrome quay ra màu đen)",
+    )
     args = parser.parse_args()
     if sys.platform != "win32" or not 1 <= args.seconds <= 120:
         parser.error("Công cụ cần Windows và thời lượng trong khoảng 1–120 giây.")
     if args.output.suffix.lower() != ".mp4" or args.output.exists():
         parser.error("Đích phải là tệp .mp4 mới, chưa tồn tại.")
     return args
+
+
+# Tác dụng: chọn nguồn hình cho ffmpeg gdigrab: cửa sổ theo tiêu đề hoặc một vùng màn hình.
+# Input: Namespace có title và region tùy chọn dạng "x,y,rộng,cao".
+# Output: danh sách tham số ffmpeg đặt trước "-t" (offset, kích thước và nguồn hình).
+def source_arguments(args: argparse.Namespace) -> list[str]:
+    if not args.region:
+        return ["-i", f"title={args.title}"]
+    x, y, width, height = (int(part) for part in args.region.split(","))
+    return [
+        "-offset_x",
+        str(x),
+        "-offset_y",
+        str(y),
+        "-video_size",
+        f"{width}x{height}",
+        "-i",
+        "desktop",
+    ]
 
 
 # Tác dụng: quay hình của đúng cửa sổ và thu hai nguồn âm thanh ở chế độ dùng chung.
@@ -67,8 +90,7 @@ def capture(args: argparse.Namespace) -> Path:
         "15",
         "-draw_mouse",
         "1",
-        "-i",
-        f"title={args.title}",
+        *source_arguments(args),
         "-t",
         str(args.seconds),
         "-vf",
