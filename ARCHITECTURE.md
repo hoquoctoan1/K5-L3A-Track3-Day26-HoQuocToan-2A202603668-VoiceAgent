@@ -69,13 +69,13 @@ trong log). Mỗi cấu hình hỏi cùng ≥ 5 câu.
 | --- | --- | ---: | ---: | ---: | --- |
 | A | `VAD_STOP_SECS=0.2` (thử sơ bộ) | 6.203 | Có, chưa rõ số lần | Chưa chấm | Bot có ngắt lời khi người dùng đang nói; 6 lượt đo, chưa thử đủ bộ 5 câu chung |
 | B | `VAD_STOP_SECS=0.6` (thử sơ bộ) | 5.641 | Chưa xác nhận | Chưa chấm | Người dùng thấy vừa nhịp nói, sau khi dứt câu không phải chờ lâu; 5 lượt có số đo, chưa thử đủ bộ 5 câu chung |
-| C | `VAD_STOP_SECS=1.0` | Chưa có số đo | Chưa xác nhận | Chưa chấm | Người dùng cảm thấy chờ lâu hơn B và có lúc nói đồng thời với bot khi sốt ruột nói tiếp; cần kết nối lại C để xác minh bằng nhật ký |
+| C | `VAD_STOP_SECS=1.0` (phiên `C-20261212-160955-1b08e9`, đúng 5 câu CP4) | 6.345 | 0 (câu 4 ngừng nửa giây giữa chừng, bot vẫn chờ) | 5/5 | Cả 5 câu đúng, gồm 1 câu từ chối đúng; câu 4 STT nghe “Tổng muốn làm” nhưng bot vẫn trả lời đúng Lab Coach. 5 lượt có số đo (4.74–8.61 s) |
 Kết luận dùng cho CP5: chọn **B, `VAD_STOP_SECS=0.6`** theo cảm nhận trực tiếp của người dùng.
 A bị ngắt lời khi người dùng còn nói. Người dùng thấy B vừa nhịp, còn C có cảm giác phải chờ
 và có lúc hai bên cùng nói. Các số trung bình A/B ở trên lấy từ những lượt thử sơ bộ khác câu
 hỏi, vì vậy không dùng chúng để kết luận B nhanh hơn A trong một thí nghiệm có kiểm soát.
 
-Hạn chế: cấu hình C chưa có số đo latency từ nhật ký và chưa thử cùng bộ năm câu ở cả A/B/C, nên kết luận chọn B dựa chủ yếu trên cảm nhận trực tiếp, chưa phải thí nghiệm có kiểm soát.
+Hạn chế: chỉ cấu hình C được đo đúng bộ năm câu CP4 (latency 6.345 s, 5/5 đúng, 0 lần cắt lời). A và B vẫn là lần thử sơ bộ khác câu hỏi, nên không so sánh được số latency trực tiếp giữa A/B/C. Với C, VAD dài hơn không làm giảm lỗi nhưng cộng thêm khoảng chờ cố định; latency C (6.345 s) cao hơn B (5.641 s) trên các lượt khác nhau, nên chỉ xem là xu hướng. Chọn B vẫn dựa chủ yếu trên cảm nhận trực tiếp, chưa phải thí nghiệm có kiểm soát.
 
 ## 5. Failure policy
 
