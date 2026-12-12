@@ -54,28 +54,32 @@ video vào Git; báo cáo chỉ trích những đoạn cần thiết đã kiểm
 
 ## 4. Thí nghiệm tuning
 
-Trạng thái: đã có số đo thử sơ bộ và nhận xét người dùng của A/B; đã nhận cảm nhận về C
-nhưng chưa có nhật ký kết nối C để đối chiếu số đo.
-Nhận xét A đã được người dùng đính chính: **bot có ngắt lời khi người dùng đang nói**;
-chưa xác định số lần. Nhận xét này thay thế thông tin trước đó là không bị cắt lời.
+Trạng thái: cả ba cấu hình A/B/C đã được đo trong cùng điều kiện với đúng năm câu CP4
+(cùng micro, cùng cách nói, cùng bộ câu; câu 4 ngừng nửa giây giữa chừng).
+Ba cấu hình chỉ đổi `VAD_STOP_SECS`: A = 0.2, B = 0.6, C = 1.0 giây.
 Hướng dẫn thao tác và cách ghi số đo thật: [`docs/CP4-TESTING.md`](docs/CP4-TESTING.md).
-Ba cấu hình đầu tiên chỉ đổi `VAD_STOP_SECS`: A = 0.2, B = 0.6, C = 1.0 giây.
-Sau khi thử, dùng `voice-agent tune report` để lấy bảng, rồi cập nhật số liệu và kết luận dưới đây.
 
-Đo latency = từ lúc ngừng nói đến lúc nghe tiếng đầu tiên của bot (bấm giờ hoặc đọc TTFB
-trong log). Mỗi cấu hình hỏi cùng ≥ 5 câu.
+Đo latency = từ lúc người dùng ngừng nói (đã tính thời gian VAD) đến lúc Pipecat báo bot
+bắt đầu nói; không gồm toàn bộ độ trễ phát âm thanh trên trình duyệt. Lời chào không tính.
 
 | # | Thay đổi so với baseline | Latency TB (s) | Số lần bị cắt lời | Đúng / tổng | Nhận xét |
 | --- | --- | ---: | ---: | ---: | --- |
-| A | `VAD_STOP_SECS=0.2` (phiên `A-20261212-161846-55121f`, đúng 5 câu CP4) | 4.153 | 0 (theo người dùng quan sát ở câu 4) | 3/5 | 7 lượt có số đo vì câu 3 và câu 5 phải nói lại; câu 3 và câu 4 STT nghe sai (“Dượng đang làm để gán gì”, “Tao muốn làm”) nên bot từ chối nhầm; câu 3 nói lại mới đúng |
-| B | `VAD_STOP_SECS=0.6` (thử sơ bộ) | 5.641 | Chưa xác nhận | Chưa chấm | Người dùng thấy vừa nhịp nói, sau khi dứt câu không phải chờ lâu; 5 lượt có số đo, chưa thử đủ bộ 5 câu chung |
-| C | `VAD_STOP_SECS=1.0` (phiên `C-20261212-160955-1b08e9`, đúng 5 câu CP4) | 6.345 | 0 (câu 4 ngừng nửa giây giữa chừng, bot vẫn chờ) | 5/5 | Cả 5 câu đúng, gồm 1 câu từ chối đúng; câu 4 STT nghe “Tổng muốn làm” nhưng bot vẫn trả lời đúng Lab Coach. 5 lượt có số đo (4.74–8.61 s) |
-Kết luận dùng cho CP5: chọn **B, `VAD_STOP_SECS=0.6`** theo cảm nhận trực tiếp của người dùng.
-A bị ngắt lời khi người dùng còn nói. Người dùng thấy B vừa nhịp, còn C có cảm giác phải chờ
-và có lúc hai bên cùng nói. Các số trung bình A/B ở trên lấy từ những lượt thử sơ bộ khác câu
-hỏi, vì vậy không dùng chúng để kết luận B nhanh hơn A trong một thí nghiệm có kiểm soát.
+| A | `VAD_STOP_SECS=0.2` (phiên `A-20261212-161846-55121f`) | 4.153 | 0 | 3/5 | 7 lượt có số đo vì câu 3 và câu 5 phải nói lại; câu 3, 4 STT nghe sai (“Dượng đang làm để gán gì”, “Tao muốn làm”) nên bot từ chối nhầm |
+| B | `VAD_STOP_SECS=0.6` (phiên `B-20261212-162218-750e21`) | 5.529 | 0 | 3/5 | 5 lượt có số đo; câu 2 thành hỏi màu laptop nên không khớp đáp án mong đợi, câu 4 STT nghe “Tao muốn làm… WinUni” nên từ chối nhầm |
+| C | `VAD_STOP_SECS=1.0` (phiên `C-20261212-160955-1b08e9`) | 6.345 | 0 | 5/5 | Cả 5 câu đúng, gồm 1 câu từ chối đúng; câu 4 STT nghe “Tổng muốn làm” nhưng bot vẫn trả lời đúng. Lượt đo từ 4.74 đến 8.61 s |
 
-Cập nhật: A cũng đã được đo đúng bộ năm câu CP4 (latency 4.153 s trên 7 lượt, 3/5 đúng, 0 lần cắt lời); cả hai lỗi ở A là STT nghe sai, không phải truy xuất. Hạn chế: A và C được đo đúng bộ năm câu CP4 (C: 6.345 s, 5/5 đúng, 0 lần cắt lời), còn B vẫn là lần thử sơ bộ khác câu hỏi, nên chưa so sánh trực tiếp được cả ba cấu hình. Latency tăng theo VAD (A 4.153 s, B 5.641 s, C 6.345 s), phù hợp với việc VAD dài cộng thêm khoảng chờ cố định; tuy nhiên B đo trên các câu khác nên chỉ xem là xu hướng. Cả ba phiên đều không bị cắt lời ở câu 4 theo quan sát của người dùng, và lỗi của A đến từ STT chứ không phải do VAD ngắn. Chọn B vẫn dựa chủ yếu trên cảm nhận trực tiếp, chưa phải thí nghiệm có kiểm soát.
+Nhận xét từ số đo thật:
+
+- Latency tăng theo VAD (A 4.153 s < B 5.529 s < C 6.345 s), phù hợp với việc VAD dài cộng thêm khoảng chờ cố định.
+- Cả ba phiên đều 0 lần cắt lời ở câu 4 theo quan sát của người dùng, nên bộ thử này không tách được A khỏi B/C về cắt lời.
+- Mọi câu sai ở A và B đều do STT nghe sai tên hoặc từ khóa, không phải do truy xuất hay VAD. Với chỉ 5 câu mỗi phiên và lỗi STT ngẫu nhiên, chênh lệch 3/5 so với 5/5 không đủ để kết luận C chính xác hơn.
+
+Kết luận: chọn **B, `VAD_STOP_SECS=0.6`** làm cân bằng giữa độ trễ và rủi ro cắt lời. Lý do dựa trên
+hai điều: B chậm hơn A khoảng 1.4 s nhưng nhanh hơn C khoảng 0.8 s; và trong các lần thử sơ bộ
+trước đó người dùng nhận xét A (0.2 s) từng ngắt lời khi họ còn nói, còn C có cảm giác phải chờ
+và có lúc hai bên cùng nói. Nhận xét sơ bộ đó không được xác nhận lại trong phiên đo chuẩn
+(0 lần cắt lời ở cả ba), nên lựa chọn B là một đánh đổi hợp lý chứ không phải kết quả thắng rõ ràng.
+Hạn chế: mẫu nhỏ (5 câu mỗi cấu hình), một người nói, và lỗi STT làm nhiễu độ chính xác.
 
 ## 5. Failure policy
 
