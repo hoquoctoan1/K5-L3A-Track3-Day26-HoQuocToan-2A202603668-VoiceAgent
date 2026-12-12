@@ -12,7 +12,9 @@
 Dài 1–2 phút, có đủ: một câu trả lời đúng, một câu ngoài phạm vi bị từ chối, một lần ngắt lời bot.
 Đặt quyền *Bất kỳ ai có đường liên kết đều xem được*.
 
-Link video: **TODO — đang chuẩn bị quay, chưa có link Google Drive.**
+Link video: https://drive.google.com/file/d/1qfvslxJKnTKKzCbz3z_x6zniuscsyf8g/view?usp=sharing
+
+Nội dung video (1 phút 16 giây): trả lời đúng “Bình nước của Danh màu đỏ”, từ chối câu ngoài phạm vi “Trường thích ăn gì”, và ngắt lời bot khi đang đọc nguyện vọng (nhật ký ghi `interrupted=True`). Video có thêm vài câu hỏi ngoài kịch bản; bộ 18 câu được đánh giá riêng trong `docs/EVALUATION.md`.
 
 Kịch bản và ba tình huống cần có: [`DEMO.md`](DEMO.md).
 
