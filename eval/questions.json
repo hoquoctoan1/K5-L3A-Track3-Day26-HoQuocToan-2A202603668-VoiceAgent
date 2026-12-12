@@ -1,12 +1,74 @@
 [
-  {"question": "voice agent là cái gì vậy", "expect": "Voice agent là gì?"},
-  {"question": "pipeline cascade hoạt động ra sao", "expect": "Pipeline cascade STT LLM TTS hoạt động như thế nào?"},
-  {"question": "STT là gì", "expect": "Speech-to-Text STT là gì?"},
-  {"question": "tổng hợp giọng nói text to speech", "expect": "Text-to-Speech TTS là gì?"},
-  {"question": "VAD dùng để làm gì", "expect": "VAD phát hiện giọng nói là gì?"},
-  {"question": "do tre cua voice agent", "expect": "Độ trễ latency trong voice agent là gì?"},
-  {"question": "cách giảm độ trễ cho bot", "expect": "Làm sao để giảm độ trễ?"},
-  {"question": "ngắt lời bot khi nó đang nói", "expect": "Barge-in hay ngắt lời là gì?"},
-  {"question": "giá vàng hôm nay bao nhiêu", "expect": null},
-  {"question": "thời tiết Hà Nội ngày mai", "expect": null}
+  {
+    "question": "Ngày 12 tháng 12, ông Trường nghỉ học vì sao vậy?",
+    "expect": "Trường có nghỉ học ngày 12 tháng 12 không?"
+  },
+  {
+    "question": "Cái bình đựng nước của ông Danh màu gì vậy?",
+    "expect": "Danh sử dụng bình nước màu gì?"
+  },
+  {
+    "question": "Sao Danh lại đem theo chai không có nước?",
+    "expect": "Tại sao Danh đôi khi mang thêm chai nước rỗng?"
+  },
+  {
+    "question": "Laptop cua Phuc bi hu gi?",
+    "expect": "Laptop của Phúc gặp vấn đề gì?"
+  },
+  {
+    "question": "iPhone và máy tính của Phúc có màu sắc như thế nào?",
+    "expect": "Điện thoại và laptop của Phúc có màu gì?"
+  },
+  {
+    "question": "Ông Trường thích thiết kế cái gì?",
+    "expect": "Trường thích làm công việc gì?"
+  },
+  {
+    "question": "Truong dang lam du an gi?",
+    "expect": "Trường đang thực hiện dự án gì?"
+  },
+  {
+    "question": "Toản thường đi học sớm hay muộn?",
+    "expect": "Toản thường đi học vào thời gian nào?"
+  },
+  {
+    "question": "Toản có sở thích gì vào ban đêm?",
+    "expect": "Toản thích làm gì vào buổi khuya?"
+  },
+  {
+    "question": "Danh và Phúc chọn công ty nào ở nguyện vọng hai và ba?",
+    "expect": "Nguyện vọng thứ hai và thứ ba của Danh và Phúc là gì?"
+  },
+  {
+    "question": "Trường đăng ký ba nguyện vọng thực tập ở đâu?",
+    "expect": "Ba nguyện vọng thực tập của Trường là gì?"
+  },
+  {
+    "question": "Toan muon lam vi tri gi o VinUni?",
+    "expect": "Nguyện vọng thứ nhất của Toản là gì?"
+  },
+  {
+    "question": "Danh ưu tiên thực tập ở công ty nào nhất?",
+    "expect": "Nguyện vọng thực tập thứ nhất của Danh là gì?"
+  },
+  {
+    "question": "Phuc chon noi nao cho nguyen vong thuc tap dau tien?",
+    "expect": "Nguyện vọng thực tập thứ nhất của Phúc là gì?"
+  },
+  {
+    "question": "Hai lựa chọn thực tập còn lại của Toản là công ty nào?",
+    "expect": "Nguyện vọng thứ hai và thứ ba của Toản là gì?"
+  },
+  {
+    "question": "Danh sinh ngày tháng năm nào?",
+    "expect": null
+  },
+  {
+    "question": "Phúc mua laptop với giá bao nhiêu tiền?",
+    "expect": null
+  },
+  {
+    "question": "Trường thích ăn món gì nhất?",
+    "expect": null
+  }
 ]

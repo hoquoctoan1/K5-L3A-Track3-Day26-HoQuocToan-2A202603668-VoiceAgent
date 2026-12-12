@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiểm tra micro</title>
+  <!-- Tác dụng: bố trí bộ kiểm tra rõ ràng trên máy tính và điện thoại.
+       Input: kích thước màn hình và trạng thái tín hiệu của trình duyệt.
+       Output: trang có nút, lựa chọn thiết bị và cột âm lượng dễ quan sát. -->
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 24px; background: #122033; color: #edf4ff; }
+    main { max-width: 720px; margin: 36px auto; }
+    section { padding: 24px; border: 1px solid #405674; border-radius: 16px; background: #1b2d44; }
+    h1 { margin-top: 0; font-size: 28px; }
+    p, li { line-height: 1.6; }
+    label { display: block; margin: 18px 0 8px; font-weight: 650; }
+    select, button { font: inherit; padding: 12px; border-radius: 8px; }
+    select { width: 100%; max-width: 100%; background: #122033; color: #edf4ff; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+    button { cursor: pointer; border: 1px solid #6885a8; background: #155c9e; color: white; }
+    button:disabled { cursor: default; opacity: .5; }
+    button.secondary { background: transparent; }
+    .track { height: 36px; border-radius: 8px; overflow: hidden; background: #0b1422; }
+    #level-bar { height: 100%; width: 0; background: #41d3a2; transition: width .08s linear; }
+    #level-text { font-size: 24px; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+    #status { padding: 12px; border-radius: 8px; background: #122033; }
+    #device { overflow-wrap: anywhere; color: #c2d4ee; }
+    a { color: #92c9ff; }
+  </style>
+</head>
+<body>
+  <main>
+    <section aria-labelledby="heading">
+      <h1 id="heading">Kiểm tra micro</h1>
+      <p>Trang này kiểm tra tín hiệu ngay trong trình duyệt. Âm thanh không được ghi lại
+        hoặc gửi đến agent hay API.</p>
+      <p>Trước khi thử, bấm <strong>Ngắt kết nối</strong> ở trang hội thoại.</p>
+      <label for="microphone">Micro muốn kiểm tra</label>
+      <select id="microphone"><option value="">Micro mặc định của máy</option></select>
+      <div class="buttons">
+        <button id="start" type="button">Bắt đầu kiểm tra</button>
+        <button id="stop" type="button" class="secondary" disabled>Dừng micro</button>
+      </div>
+      <p id="status" role="status">Chưa kiểm tra. Bấm “Bắt đầu kiểm tra” và cho phép micro.</p>
+      <p id="device">Thiết bị đang dùng: chưa mở micro.</p>
+      <label id="level-label">Âm lượng thu vào</label>
+      <div class="track" role="meter" aria-labelledby="level-label"
+        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter">
+        <div id="level-bar"></div>
+      </div>
+      <p id="level-text">Chưa có số đo</p>
+      <p>Hãy nói “một, hai, ba” gần micro. Cột màu xanh phải thay đổi theo giọng nói.</p>
+      <ul>
+        <li>Cột có thay đổi: trình duyệt đã nhận âm thanh. Dừng micro rồi quay lại agent.</li>
+        <li>Cột đứng yên: chọn micro khác, kiểm tra nút tắt tiếng và dây cắm của tai nghe.</li>
+        <li>Nếu chỉ có micro Realtek mà vẫn không có tín hiệu: kiểm tra phần
+          <strong>Cài đặt Windows → Hệ thống → Âm thanh → Đầu vào → Kiểm tra micro</strong>.</li>
+      </ul>
+      <p><a href="./">Quay lại trang hội thoại</a></p>
+    </section>
+  </main>
+  <script type="module">
+    // Tác dụng: giữ trạng thái đo trong bộ nhớ của trang, không ghi hoặc truyền âm thanh.
+    // Input: các phần tử điều khiển và Web Audio API của trình duyệt.
+    // Output: trạng thái stream, bộ phân tích âm lượng và ID vòng lặp cập nhật.
+    const picker = document.querySelector("#microphone");
+    const startButton = document.querySelector("#start");
+    const stopButton = document.querySelector("#stop");
+    const status = document.querySelector("#status");
+    const device = document.querySelector("#device");
+    const meter = document.querySelector("#meter");
+    const bar = document.querySelector("#level-bar");
+    const levelText = document.querySelector("#level-text");
+    let stream = null;
+    let context = null;
+    let source = null;
+    let frameId = 0;
+    let generation = 0;
+
+    // Tác dụng: liệt kê micro và giữ lựa chọn hiện tại nếu thiết bị vẫn còn.
+    // Input: danh sách thiết bị do trình duyệt cung cấp sau khi được cấp quyền.
+    // Output: các lựa chọn micro, không thay đổi thiết bị hệ thống.
+    async function refreshDevices() {
+      if (!navigator.mediaDevices?.enumerateDevices) return;
+      const selected = picker.value;
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      picker.replaceChildren(new Option("Micro mặc định của máy", ""));
+      let index = 0;
+      for (const item of devices) {
+        if (item.kind !== "audioinput" || !item.deviceId) continue;
+        index += 1;
+        picker.add(new Option(item.label || `Micro ${index}`, item.deviceId));
+      }
+      if ([...picker.options].some(option => option.value === selected)) picker.value = selected;
+    }
+
+    // Tác dụng: giải phóng micro và bộ phân tích khi dừng hoặc đổi thiết bị.
+    // Input: trạng thái stream, context và vòng lặp đang hoạt động.
+    // Output: các track dừng, cột âm lượng về trạng thái chưa đo.
+    async function stopMicrophone() {
+      generation += 1;
+      cancelAnimationFrame(frameId);
+      stream?.getTracks().forEach(track => track.stop());
+      stream = null;
+      source?.disconnect();
+      source = null;
+      const previousContext = context;
+      context = null;
+      if (previousContext && previousContext.state !== "closed") await previousContext.close();
+      bar.style.width = "0%";
+      meter.setAttribute("aria-valuenow", "0");
+      levelText.textContent = "Chưa có số đo";
+      status.textContent = "Micro đã dừng. Bạn có thể quay lại trang hội thoại.";
+      device.textContent = "Thiết bị đang dùng: chưa mở micro.";
+      startButton.disabled = false;
+      stopButton.disabled = true;
+    }
+
+    // Tác dụng: đọc biên độ RMS để hiển thị mức tín hiệu liên tục, không phát ra loa.
+    // Input: AnalyserNode, bộ đệm mẫu và mã phiên kiểm tra hiện tại.
+    // Output: cột mức âm thanh, giá trị dBFS tương đối và trạng thái tín hiệu.
+    function monitorLevel(analyser, buffer, currentGeneration) {
+      if (currentGeneration !== generation || !stream) return;
+      analyser.getFloatTimeDomainData(buffer);
+      const rms = Math.sqrt(buffer.reduce((total, sample) => total + sample * sample, 0) / buffer.length);
+      const db = rms > 0 ? 20 * Math.log10(rms) : -100;
+      const percentage = Math.max(0, Math.min(100, (db + 90) / 90 * 100));
+      bar.style.width = `${percentage}%`;
+      meter.setAttribute("aria-valuenow", String(Math.round(percentage)));
+      levelText.textContent = rms > 0 ? `${db.toFixed(1)} dBFS` : "Không có tín hiệu âm thanh";
+      status.textContent = stream.getAudioTracks()[0]?.muted
+        ? "Trình duyệt đang tạm ngắt tín hiệu của thiết bị micro."
+        : rms > 0.005 ? "Có tín hiệu âm thanh. Hãy nói tiếp và quan sát cột màu xanh."
+          : "Micro đã mở, tín hiệu đang rất nhỏ hoặc im lặng. Hãy nói gần micro.";
+      frameId = requestAnimationFrame(() => monitorLevel(analyser, buffer, currentGeneration));
+    }
+
+    // Tác dụng: xin quyền qua nút người dùng bấm và mở đúng micro đã chọn.
+    // Input: thiết bị được chọn và quyền micro của trang localhost.
+    // Output: bộ đo âm lượng hoạt động hoặc thông báo lỗi cụ thể bằng tiếng Việt.
+    async function startMicrophone() {
+      await stopMicrophone();
+      const currentGeneration = generation;
+      startButton.disabled = true;
+      status.textContent = "Đang mở micro. Hãy chọn cho phép nếu trình duyệt hỏi quyền.";
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error("UNSUPPORTED");
+        const input = await navigator.mediaDevices.getUserMedia({
+          audio: picker.value ? {deviceId: {exact: picker.value}} : true,
+          video: false,
+        });
+        if (currentGeneration !== generation) {
+          input.getTracks().forEach(track => track.stop());
+          return;
+        }
+        stream = input;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        context = new AudioContextClass();
+        await context.resume();
+        source = context.createMediaStreamSource(stream);
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 2048;
+        source.connect(analyser);
+        await refreshDevices();
+        const track = stream.getAudioTracks()[0];
+        device.textContent = `Thiết bị đang dùng: ${track.label || "Micro mặc định"}`;
+        stopButton.disabled = false;
+        monitorLevel(analyser, new Float32Array(analyser.fftSize), currentGeneration);
+      } catch (error) {
+        await stopMicrophone();
+        const messages = {
+          NotAllowedError: "Micro bị chặn quyền. Bấm biểu tượng cạnh địa chỉ trang để cho phép micro, rồi thử lại.",
+          NotFoundError: "Không tìm thấy micro. Kiểm tra dây cắm hoặc chọn thiết bị khác.",
+          NotReadableError: "Không mở được micro. Đóng ứng dụng khác đang dùng thiết bị rồi thử lại.",
+          OverconstrainedError: "Micro đã chọn không còn khả dụng. Chọn micro mặc định rồi thử lại.",
+        };
+        status.textContent = messages[error.name]
+          || "Không mở được micro. Hãy dùng Chrome/Edge và địa chỉ http://localhost.";
+      }
+    }
+
+    // Tác dụng: gắn thao tác người dùng và dừng micro khi rời trang.
+    // Input: nút bắt đầu/dừng, đổi thiết bị và sự kiện đóng trang.
+    // Output: chỉ thu âm khi người dùng chủ động bắt đầu kiểm tra.
+    startButton.addEventListener("click", startMicrophone);
+    stopButton.addEventListener("click", stopMicrophone);
+    picker.addEventListener("change", stopMicrophone);
+    window.addEventListener("pagehide", stopMicrophone);
+    refreshDevices().catch(() => {});
+  </script>
+</body>
+</html>

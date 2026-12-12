@@ -15,12 +15,16 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.4,<9", "pytest-asyncio>=1.0,<2", "ruff>=0.12,<1"]
+capture = ["imageio-ffmpeg>=0.8,<1", "SoundCard>=0.4.6,<1"]
 
 [project.scripts]
 voice-agent = "voice_agent.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+voice_agent = ["static/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

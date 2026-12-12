@@ -116,7 +116,7 @@ voice-agent check --online    # validate .env + gọi thử API xác nhận key 
 voice-agent run
 ```
 
-Mở <http://localhost:7860/client>, bấm **Connect**, cho phép micro và nói thử:
+Mở <http://localhost:7860/client>, bấm **Kết nối**, cho phép micro và nói thử:
 *"Voice agent là gì?"*, *"Làm sao để giảm độ trễ?"*, *"Giá vàng hôm nay bao nhiêu?"*.
 
 Transcript mỗi phiên được ghi tại `logs/transcript-<session>.jsonl`. Log terminal in

@@ -8,10 +8,12 @@ import re
 import subprocess
 import sys
 
+from .assessment import add_assessment_parser
 from .config import PROJECT_ROOT, ConfigError, load_config
 from .evaluation import accuracy, load_cases, run_eval
 from .knowledge import KnowledgeBase
 from .tools import search_knowledge
+from .tuning import add_tuning_parser
 
 EVAL_PATH = PROJECT_ROOT / "eval" / "questions.json"
 
@@ -198,9 +200,14 @@ def cmd_submission_check(args: argparse.Namespace) -> int:
     return 0 if not failed else 1
 
 
+# Tác dụng: đăng ký các lệnh quản lý agent và công cụ thử CP4/CP5.
+# Input: định nghĩa lệnh và tham số CLI.
+# Output: ArgumentParser; lỗi tham số được argparse báo trước khi chạy.
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="voice-agent", description="Day 26 Voice Agent hỏi đáp")
     sub = parser.add_subparsers(dest="command", required=True)
+    add_tuning_parser(sub)
+    add_assessment_parser(sub)
 
     check = sub.add_parser("check", help="Kiểm tra .env, API key, knowledge base")
     check.add_argument("--online", action="store_true", help="Gọi thử API để xác nhận key")

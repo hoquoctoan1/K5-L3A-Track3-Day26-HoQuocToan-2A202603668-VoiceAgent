@@ -45,6 +45,9 @@ def build_stt(cfg: AgentConfig):
     raise ValueError(f"STT provider không hỗ trợ: {cfg.stt_provider}")
 
 
+# Tác dụng: dựng dịch vụ LLM với tham số tương thích model và nhà cung cấp.
+# Input: cấu hình agent và chỉ dẫn hệ thống.
+# Output: dịch vụ LLM; ValueError nếu nhà cung cấp không được hỗ trợ.
 def build_llm(cfg: AgentConfig, system_instruction: str):
     common = _drop_empty(
         model=cfg.model_for("llm"),
@@ -54,6 +57,13 @@ def build_llm(cfg: AgentConfig, system_instruction: str):
     )
     if cfg.llm_provider == "openai":
         from pipecat.services.openai.llm import OpenAILLMService
+
+        # Tác dụng: cho phép Luna gọi công cụ qua Chat Completions.
+        # Input: tên model, giới hạn token và bộ tham số common.
+        # Output: tham số suy luận và giới hạn đầu ra tương thích GPT-6 Luna.
+        if cfg.model_for("llm") == "gpt-6-luna" or cfg.model_for("llm").startswith("gpt-6-luna-"):
+            common["max_completion_tokens"] = common.pop("max_tokens")
+            common["extra"] = {"reasoning_effort": "none"}
 
         return OpenAILLMService(
             **_drop_empty(api_key=cfg.api_key("openai"), base_url=cfg.llm_base_url),

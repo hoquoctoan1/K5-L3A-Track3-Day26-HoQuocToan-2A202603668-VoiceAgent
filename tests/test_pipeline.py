@@ -57,6 +57,18 @@ def test_openai_compatible_base_url(base_env):
     assert "localhost:11434" in str(llm._client.base_url)
 
 
+# Tác dụng: kiểm tra yêu cầu Luna giữ được chế độ gọi công cụ và giới hạn token.
+# Input: cấu hình kiểm thử với model GPT-6 Luna.
+# Output: xác nhận tham số gửi đến Chat Completions hợp lệ.
+def test_luna_chat_completion_parameters(base_env):
+    cfg = load_config({**base_env, "LLM_MODEL": "gpt-6-luna"})
+    llm = build_llm(cfg, "x")
+    params = llm.build_chat_completion_params({"messages": []})
+    assert params["model"] == "gpt-6-luna"
+    assert params["reasoning_effort"] == "none"
+    assert params["max_completion_tokens"] == cfg.llm_max_tokens
+
+
 def test_tool_registers_on_llm(base_env):
     from voice_agent.knowledge import KnowledgeBase
 

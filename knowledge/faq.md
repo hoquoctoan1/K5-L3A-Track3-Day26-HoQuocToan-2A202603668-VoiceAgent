@@ -1,34 +1,49 @@
-# Knowledge base mẫu — Voice Agent cơ bản
+# Hỏi đáp về nhóm học viên VinUni: Danh, Phúc, Trường và Toản
 
-Mỗi mục bắt đầu bằng "## Câu hỏi". Phần bên dưới là câu trả lời mà agent được phép dùng.
-Học viên thay file này bằng tài liệu của domain mình chọn (tối thiểu 15 mục).
+Phạm vi: đồ dùng, hoạt động học tập, sở thích đã được ghi nhận và nguyện vọng thực tập của Danh, Phúc, Trường và Toản.
+Nội dung được biên soạn từ ghi chú trong dự án. Chỉ trả lời dựa trên các mục bên dưới; không suy đoán thông tin chưa được ghi nhận.
 
-## Voice agent là gì?
-Voice agent là hệ thống trò chuyện bằng giọng nói: nghe người dùng nói, hiểu ý định, có thể gọi công cụ để lấy thông tin, rồi trả lời lại bằng giọng nói theo thời gian thực.
+## Trường có nghỉ học ngày 12 tháng 12 không?
+Theo ghi chú của nhóm, Trường nghỉ học ngày 12 tháng 12 với lý do trời mưa.
 
-## Pipeline cascade STT LLM TTS hoạt động như thế nào?
-Pipeline cascade gồm ba bước nối tiếp. Speech-to-Text chuyển giọng nói thành văn bản, mô hình ngôn ngữ LLM đọc văn bản và tạo câu trả lời, sau đó Text-to-Speech đọc câu trả lời thành giọng nói. Ưu điểm là dễ thay từng thành phần và dễ debug.
+## Danh sử dụng bình nước màu gì?
+Danh sử dụng một chiếc bình đựng nước màu đỏ và thường mang theo khi đi học.
 
-## Speech-to-Text STT là gì?
-Speech-to-Text, hay nhận dạng giọng nói, là mô hình chuyển âm thanh thành văn bản. Ví dụ Whisper, GPT-4o Transcribe hoặc Deepgram Nova. Chất lượng STT ảnh hưởng trực tiếp tới việc agent hiểu đúng câu hỏi.
+## Tại sao Danh đôi khi mang thêm chai nước rỗng?
+Danh đôi khi mang theo một chai rỗng để đựng thêm nước ngoài chiếc bình nước màu đỏ của mình.
 
-## Text-to-Speech TTS là gì?
-Text-to-Speech là mô hình tổng hợp giọng nói từ văn bản. Có thể chỉnh giọng đọc, tốc độ và phong cách. TTS dạng streaming giúp phát âm thanh ngay khi có câu đầu tiên, giảm thời gian chờ.
+## Laptop của Phúc gặp vấn đề gì?
+Laptop của Phúc bị hỏng cả micro (microphone) và loa, gây khó khăn khi sử dụng các chức năng thu âm và phát âm thanh.
 
-## VAD phát hiện giọng nói là gì?
-VAD, viết tắt của Voice Activity Detection, xác định lúc nào người dùng đang nói và lúc nào im lặng. Dự án này dùng Silero VAD. Tham số stop secs quyết định im lặng bao lâu thì coi là người dùng đã nói xong.
+## Điện thoại và laptop của Phúc có màu gì?
+Phúc sử dụng iPhone có màu pha giữa xanh và tím. Laptop của Phúc cũng có màu tương tự. Tài liệu chưa ghi nhận màu sắc yêu thích của Phúc.
 
-## Độ trễ latency trong voice agent là gì?
-Độ trễ là khoảng thời gian từ lúc người dùng ngừng nói đến lúc nghe được âm thanh đầu tiên của bot. Hội thoại tự nhiên cần độ trễ dưới khoảng một giây. Độ trễ gồm thời gian chờ VAD, STT, thời gian ra token đầu tiên của LLM và thời gian ra âm thanh đầu tiên của TTS.
+## Trường thích làm công việc gì?
+Trường thích thiết kế giao diện người dùng (user interface), đặc biệt là giao diện cho các sản phẩm và ứng dụng công nghệ.
 
-## Làm sao để giảm độ trễ?
-Có thể giảm stop secs của VAD, chọn model LLM nhỏ và nhanh, giới hạn số token trả lời, dùng TTS streaming và đặt server gần người dùng. Đổi lại, stop secs quá nhỏ sẽ dễ cắt ngang khi người dùng ngập ngừng.
+## Trường đang thực hiện dự án gì?
+Trường đang thực hiện dự án PII liên quan đến bảo mật thông tin định danh cá nhân (personally identifiable information).
 
-## Barge-in hay ngắt lời là gì?
-Barge-in là khả năng người dùng nói chen ngang khi bot đang nói. Khi phát hiện người dùng nói, bot dừng phát âm thanh và lắng nghe câu mới. Trong dự án này bật tắt bằng biến ALLOW INTERRUPTIONS.
+## Toản thường đi học vào thời gian nào?
+Toản có thói quen đi học rất sớm.
 
-## Function calling giúp gì cho voice agent?
-Function calling cho phép LLM gọi công cụ như tra cứu tài liệu, kiểm tra đơn hàng hay đặt lịch. Nhờ vậy câu trả lời dựa trên dữ liệu thật thay vì mô hình tự đoán, giảm hiện tượng bịa thông tin.
+## Toản thích làm gì vào buổi khuya?
+Toản thích đi ra ngoài vào buổi khuya.
 
-## Pipecat là gì?
-Pipecat là framework mã nguồn mở bằng Python để xây dựng voice agent thời gian thực. Pipecat ghép các thành phần như transport, STT, LLM, TTS thành một pipeline và hỗ trợ nhiều nhà cung cấp dịch vụ khác nhau.
+## Nguyện vọng thực tập thứ nhất của Danh là gì?
+Công ty thực tập được Danh ưu tiên nhất là VinSmart Future tại Thành phố Hồ Chí Minh. Đây là nguyện vọng thực tập thứ nhất của Danh.
+
+## Nguyện vọng thực tập thứ nhất của Phúc là gì?
+Công ty thực tập được Phúc chọn ở nguyện vọng đầu tiên là VinSmart Future tại Thành phố Hồ Chí Minh. Đây là nguyện vọng thực tập thứ nhất của Phúc.
+
+## Nguyện vọng thứ hai và thứ ba của Danh và Phúc là gì?
+Danh và Phúc có cùng thứ tự nguyện vọng. Nguyện vọng thứ hai là VinSOC và nguyện vọng thứ ba là VinRIC.
+
+## Ba nguyện vọng thực tập của Trường là gì?
+Nguyện vọng thứ nhất của Trường là VinSOC tại Thành phố Hồ Chí Minh, nguyện vọng thứ hai là VinSmart Future và nguyện vọng thứ ba là VinRIC.
+
+## Nguyện vọng thứ nhất của Toản là gì?
+Toản muốn làm vị trí Lab Coach tại VinUni. Đây là nguyện vọng thực tập thứ nhất của Toản.
+
+## Nguyện vọng thứ hai và thứ ba của Toản là gì?
+Hai lựa chọn thực tập còn lại của Toản là VFS tại Thành phố Hồ Chí Minh ở nguyện vọng thứ hai và VinSOC ở nguyện vọng thứ ba.

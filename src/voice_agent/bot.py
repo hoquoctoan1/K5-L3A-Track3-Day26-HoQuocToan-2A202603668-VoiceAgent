@@ -35,11 +35,16 @@ from .prompts import build_system_prompt
 from .services import build_llm, build_stt, build_tts, build_vad
 from .tools import SEARCH_KNOWLEDGE, knowledge_tool_schema, make_knowledge_handler
 from .transcript import TranscriptLogger
+from .tuning import TuningRecorder
 
 
+# Tác dụng: chạy hội thoại và chỉ bật nhật ký CP4 khi được tune run yêu cầu.
+# Input: transport, tham số runner và cấu hình agent.
+# Output: luồng âm thanh, transcript và số đo thật nếu có phiên CP4.
 async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: AgentConfig):
     session_id = uuid.uuid4().hex[:8]
     transcript = TranscriptLogger(session_id)
+    tuning = TuningRecorder.from_environment(cfg, session_id)
     kb = KnowledgeBase.from_file(cfg.knowledge_path)
     logger.info("Session {} | KB {} mục | {}", session_id, len(kb), cfg.summary())
 
@@ -70,21 +75,41 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: A
         ]
     )
 
+    # Tác dụng: thêm phép đo cho thí nghiệm CP4 mà không đổi pipeline hội thoại.
+    # Input: recorder có thể rỗng của phiên hiện tại.
+    # Output: danh sách observer chỉ chứa phép đo CP4 khi người dùng chủ động thử.
+    observers = []
+    if tuning:
+        from .tuning_metrics import create_latency_observer
+
+        observers.append(create_latency_observer(tuning))
+
     worker = PipelineWorker(
         pipeline,
         # enable_metrics: log TTFB/processing time của STT, LLM, TTS -> dùng cho bảng latency.
         params=PipelineParams(enable_metrics=True, enable_usage_metrics=True),
+        observers=observers,
     )
     runner = WorkerRunner(handle_sigint=runner_args.handle_sigint)
     await runner.add_workers(worker)
 
+    # Tác dụng: ghi lời người dùng và đánh số lượt để đối chiếu số đo CP4.
+    # Input: nội dung lượt nói do bộ gom ngữ cảnh phát.
+    # Output: transcript và sự kiện user của thí nghiệm nếu đang bật.
     @user_aggregator.event_handler("on_user_turn_stopped")
     async def on_user_turn_stopped(aggregator, strategy, message):
         transcript.write("user", message.content)
+        if tuning:
+            tuning.write("user", text=message.content)
 
+    # Tác dụng: ghi phản hồi và trạng thái bị ngắt để người dùng tự chấm.
+    # Input: nội dung phản hồi và cờ interrupted do Pipecat phát.
+    # Output: transcript và sự kiện assistant, không tự suy ra số lần cắt lời người dùng.
     @assistant_aggregator.event_handler("on_assistant_turn_stopped")
     async def on_assistant_turn_stopped(aggregator, message):
         transcript.write("assistant", message.content, interrupted=message.interrupted)
+        if tuning:
+            tuning.write("assistant", text=message.content, interrupted=message.interrupted)
 
     @worker.rtvi.event_handler("on_client_ready")
     async def on_client_ready(rtvi):
@@ -128,4 +153,10 @@ if __name__ == "__main__":
     from pipecat.runner.run import main
 
     os.environ.update(shell_env)
+    # Tác dụng: áp dụng nhãn tiếng Việt cho cả chạy thường và thí nghiệm CP4.
+    # Input: tên agent trong cấu hình .env đã khôi phục ưu tiên biến shell.
+    # Output: runner phục vụ giao diện tiếng Việt tại /client khi được khởi động.
+    from .web_ui import install_vietnamese_ui
+
+    install_vietnamese_ui(load_config().agent_name)
     main()
